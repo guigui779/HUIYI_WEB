@@ -23,17 +23,23 @@ const contentTypes = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
+// Flutter web 需要 wasm-unsafe-eval 来运行 WebAssembly (CanvasKit)
+const defaultHeaders = {
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
+
 function sendFile(filePath, response) {
   fs.readFile(filePath, (error, data) => {
     if (error) {
-      response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', ...defaultHeaders });
       response.end('Internal Server Error');
       return;
     }
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = contentTypes[ext] || 'application/octet-stream';
-    response.writeHead(200, { 'Content-Type': contentType });
+    response.writeHead(200, { 'Content-Type': contentType, ...defaultHeaders });
     response.end(data);
   });
 }
